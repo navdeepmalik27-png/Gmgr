@@ -1,24 +1,34 @@
+
 name: Build Plasma Widget APK
+
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
+      - name: Extract project ZIP
+        run: |
+          unzip -tq PlasmaBatteryWidget.zip
+          unzip -o PlasmaBatteryWidget.zip
+          test -f PlasmaBatteryWidget/settings.gradle.kts
+          test -f PlasmaBatteryWidget/app/build.gradle.kts
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.10.2
+          gradle-version: '8.10.2'
 
       - name: Build Release APK
         working-directory: PlasmaBatteryWidget
@@ -28,4 +38,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: PlasmaBatteryWidget-APK
-          path: PlasmaBatteryWidget/app/build/outputs/apk/release/app-release.apk
+          path: PlasmaBatteryWidget/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
